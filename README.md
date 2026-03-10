@@ -1,4 +1,4 @@
-# Facturación electrónica B2B para farmacias elaboradora
+# Facturación electrónica B2B para farmacias
 
 Módulo Django de facturación electrónica entre farmacias elaboradoras y dispensadoras, con cumplimiento normativo completo ante la Agencia Tributaria (AEAT).
 
