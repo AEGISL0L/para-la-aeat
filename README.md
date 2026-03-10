@@ -27,7 +27,6 @@ Módulo Django de facturación electrónica entre farmacias elaboradoras y dispe
 - Estados: **Borrador** -> **Emitida** -> **Enviada** -> **Cobrada** / **Anulada**
 - Generación de PDF profesional y XML Facturae 3.2.2
 - Firma digital XAdES-EPES
-- Descuentos por volumen
 - Facturas rectificativas (R1-R5) y simplificadas (F2)
 
 ### VERI\*FACTU
@@ -62,7 +61,6 @@ Módulo Django de facturación electrónica entre farmacias elaboradoras y dispe
 
 - Precio fijo o calculado por componentes (materias primas, envase, mano de obra, margen)
 - Tarifas por forma farmacéutica (cápsulas, pomadas, inyectables...)
-- Descuentos por volumen con tramos configurables
 - Factor P regional
 - Precio genérico como fallback para fórmulas sin tarifa específica
 
@@ -195,7 +193,7 @@ Módulo Django de facturación electrónica entre farmacias elaboradoras y dispe
 
 | Servicio | Archivo | Responsabilidad |
 |----------|---------|-----------------|
-| `FacturacionService` | `services/facturacion.py` | Creación, emisión y anulación de facturas; cálculo de importes con descuentos por volumen |
+| `FacturacionService` | `services/facturacion.py` | Creación, emisión y anulación de facturas; cálculo de importes |
 | `VerifactuService` | `services/verifactu.py` | Hashes SHA-256 encadenados, QR, registro inmutable de eventos |
 | `AEATService` | `services/aeat.py` | Comunicación SOAP con AEAT; envío, consulta, gestión de certificados |
 | `SepaService` | `services/sepa.py` | Generación de XML pain.008, validación de mandatos, creación de remesas |
