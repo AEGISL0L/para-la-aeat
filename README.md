@@ -337,4 +337,4 @@ ledger/
 
 ## Licencia
 
-Proyecto privado. Todos los derechos reservados.
+Este proyecto es software libre. Puedes usarlo, modificarlo y distribuirlo libremente.
