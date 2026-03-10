@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+
+{% block title %}Remesas SEPA - AEGISfor{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8" x-data="{
+    selectedIds: [],
+    showExportMenu: false,
+    toggleAll(checked) {
+        if (checked) {
+            this.selectedIds = [...document.querySelectorAll('input[name=remesa_id]')].map(cb => cb.value);
+        } else {
+            this.selectedIds = [];
+        }
+    }
+}">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header - Mobile optimized -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Remesas SEPA</h1>
+                <p class="text-gray-600 dark:text-gray-400">Adeudos directos B2B para cobro de facturas</p>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Export dropdown -->
+                <div class="relative" @click.away="showExportMenu = false">
+                    <button @click="showExportMenu = !showExportMenu"
+                            class="inline-flex items-center justify-center px-3 sm:px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl sm:rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-95 transition-all">
+                        <svg class="w-5 h-5 sm:w-4 sm:h-4 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Exportar</span>
+                        <svg class="w-4 h-4 ml-1 sm:ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div x-show="showExportMenu"
+                         x-transition:enter="transition ease-out duration-100"
+                         x-transition:enter-start="transform opacity-0 scale-95"
+                         x-transition:enter-end="transform opacity-100 scale-100"
+                         x-transition:leave="transition ease-in duration-75"
+                         x-transition:leave-start="transform opacity-100 scale-100"
+                         x-transition:leave-end="transform opacity-0 scale-95"
+                         class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-10">
+                        <a href="?format=csv{% if filters.estado %}&estado={{ filters.estado }}{% endif %}" class="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <svg class="w-4 h-4 mr-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Exportar CSV
+                        </a>
+                        <a href="?format=pdf{% if filters.estado %}&estado={{ filters.estado }}{% endif %}" class="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <svg class="w-4 h-4 mr-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                            Exportar PDF
+                        </a>
+                    </div>
+                </div>
+                <!-- New remesa button -->
+                <a href="{% url 'ledger:remesa_create' %}" class="inline-flex items-center justify-center px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl sm:rounded-lg active:scale-95 transition-all">
+                    <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Nueva Remesa</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Status Tabs -->
+        <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
+            <nav class="flex gap-1 -mb-px overflow-x-auto" aria-label="Tabs">
+                <a href="{% url 'ledger:remesas_list' %}"
+                   class="{% if not filters.estado %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300{% endif %} whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm transition-colors">
+                    Todas
+                    <span class="ml-2 py-0.5 px-2 rounded-full text-xs {% if not filters.estado %}bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400{% endif %}">{{ total_count|default:"0" }}</span>
+                </a>
+                <a href="?estado=borrador"
+                   class="{% if filters.estado == 'borrador' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300{% endif %} whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm transition-colors flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-gray-400 mr-2"></span>
+                    Borradores
+                    <span class="ml-2 py-0.5 px-2 rounded-full text-xs {% if filters.estado == 'borrador' %}bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400{% endif %}">{{ borrador_count|default:"0" }}</span>
+                </a>
+                <a href="?estado=generada"
+                   class="{% if filters.estado == 'generada' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300{% endif %} whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm transition-colors flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-blue-500 mr-2"></span>
+                    Generadas
+                    <span class="ml-2 py-0.5 px-2 rounded-full text-xs {% if filters.estado == 'generada' %}bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400{% endif %}">{{ generada_count|default:"0" }}</span>
+                </a>
+                <a href="?estado=enviada"
+                   class="{% if filters.estado == 'enviada' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300{% endif %} whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm transition-colors flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-yellow-500 mr-2"></span>
+                    Enviadas
+                    <span class="ml-2 py-0.5 px-2 rounded-full text-xs {% if filters.estado == 'enviada' %}bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400{% endif %}">{{ enviada_count|default:"0" }}</span>
+                </a>
+                <a href="?estado=procesada"
+                   class="{% if filters.estado == 'procesada' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300{% endif %} whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm transition-colors flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                    Procesadas
+                    <span class="ml-2 py-0.5 px-2 rounded-full text-xs {% if filters.estado == 'procesada' %}bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400{% endif %}">{{ procesada_count|default:"0" }}</span>
+                </a>
+                <a href="?estado=rechazada"
+                   class="{% if filters.estado == 'rechazada' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300{% endif %} whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm transition-colors flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
+                    Rechazadas
+                    <span class="ml-2 py-0.5 px-2 rounded-full text-xs {% if filters.estado == 'rechazada' %}bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400{% endif %}">{{ rechazada_count|default:"0" }}</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Date Filters -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 mb-6">
+            <form method="get" class="flex flex-wrap gap-4 items-end">
+                {% if filters.estado %}
+                <input type="hidden" name="estado" value="{{ filters.estado }}">
+                {% endif %}
+                <div>
+                    <label for="filter-desde" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Fecha cobro desde</label>
+                    <input type="date" name="desde" id="filter-desde" value="{{ filters.desde }}" class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">
+                </div>
+                <div>
+                    <label for="filter-hasta" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Fecha cobro hasta</label>
+                    <input type="date" name="hasta" id="filter-hasta" value="{{ filters.hasta }}" class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">
+                </div>
+                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg text-sm transition-colors">
+                    Filtrar
+                </button>
+                {% if filters.desde or filters.hasta %}
+                <a href="{% url 'ledger:remesas_list' %}{% if filters.estado %}?estado={{ filters.estado }}{% endif %}" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm">
+                    Limpiar fechas
+                </a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Batch Actions Bar (shown when items selected) -->
+        <div x-show="selectedIds.length > 0"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 transform -translate-y-2"
+             x-transition:enter-end="opacity-100 transform translate-y-0"
+             class="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mb-4 flex items-center justify-between">
+            <span class="text-sm text-blue-800 dark:text-blue-200">
+                <span x-text="selectedIds.length"></span> remesa(s) seleccionada(s)
+            </span>
+            <div class="flex items-center gap-2">
+                <button type="button" class="px-3 py-1.5 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">
+                    Descargar XMLs
+                </button>
+                <button type="button" @click="selectedIds = []" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+
+        <!-- Remesas Table -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+            {% if remesas %}
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead class="bg-gray-50 dark:bg-gray-700">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-left">
+                            <input type="checkbox"
+                                   @change="toggleAll($event.target.checked)"
+                                   :checked="selectedIds.length === {{ remesas|length }}"
+                                   class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500">
+                        </th>
+                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Referencia</th>
+                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Creada</th>
+                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Fecha Cobro</th>
+                        <th scope="col" class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Operaciones</th>
+                        <th scope="col" class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Importe</th>
+                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Estado</th>
+                        <th scope="col" class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                            <span class="sr-only">Acciones</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for remesa in remesas %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        <td class="px-4 py-4">
+                            <input type="checkbox"
+                                   name="remesa_id"
+                                   value="{{ remesa.pk }}"
+                                   x-model="selectedIds"
+                                   class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500">
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap">
+                            <a href="{% url 'ledger:remesa_detail' remesa.pk %}" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">
+                                {{ remesa.referencia }}
+                            </a>
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {{ remesa.fecha_creacion|date:"d/m/Y" }}
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white font-medium">
+                            {{ remesa.fecha_cobro|date:"d/m/Y" }}
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-right text-gray-500 dark:text-gray-400">
+                            {{ remesa.numero_operaciones }}
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-right font-semibold text-gray-900 dark:text-white">
+                            {{ remesa.importe_total|floatformat:2 }} EUR
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap">
+                            {% if remesa.estado == 'borrador' %}
+                            <span class="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-gray-400 mr-1.5"></span>
+                                Borrador
+                            </span>
+                            {% elif remesa.estado == 'generada' %}
+                            <span class="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5"></span>
+                                Generada
+                            </span>
+                            {% elif remesa.estado == 'enviada' %}
+                            <span class="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-yellow-500 mr-1.5"></span>
+                                Enviada al banco
+                            </span>
+                            {% elif remesa.estado == 'procesada' %}
+                            <span class="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>
+                                Procesada
+                            </span>
+                            {% elif remesa.estado == 'rechazada' %}
+                            <span class="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-red-500 mr-1.5"></span>
+                                Rechazada
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap text-right text-sm" x-data="{ open: false }">
+                            <div class="relative inline-block text-left">
+                                <button @click="open = !open" @click.away="open = false"
+                                        class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                        aria-label="Acciones para {{ remesa.referencia }}">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"></path>
+                                    </svg>
+                                </button>
+                                <div x-show="open"
+                                     x-transition:enter="transition ease-out duration-100"
+                                     x-transition:enter-start="transform opacity-0 scale-95"
+                                     x-transition:enter-end="transform opacity-100 scale-100"
+                                     x-transition:leave="transition ease-in duration-75"
+                                     x-transition:leave-start="transform opacity-100 scale-100"
+                                     x-transition:leave-end="transform opacity-0 scale-95"
+                                     class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-20">
+                                    <a href="{% url 'ledger:remesa_detail' remesa.pk %}" class="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <svg class="w-4 h-4 mr-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        </svg>
+                                        Ver detalle
+                                    </a>
+                                    <a href="{% url 'ledger:remesa_xml' remesa.pk %}" class="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <svg class="w-4 h-4 mr-3 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                        </svg>
+                                        Descargar XML
+                                    </a>
+                                    {% if remesa.estado == 'borrador' %}
+                                    <hr class="my-1 border-gray-200 dark:border-gray-700">
+                                    <a href="{% url 'ledger:remesa_detail' remesa.pk %}?action=generate" class="flex items-center px-4 py-2 text-sm text-blue-600 dark:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        Generar XML
+                                    </a>
+                                    {% endif %}
+                                    {% if remesa.estado == 'generada' %}
+                                    <hr class="my-1 border-gray-200 dark:border-gray-700">
+                                    <a href="{% url 'ledger:remesa_detail' remesa.pk %}?action=mark_sent" class="flex items-center px-4 py-2 text-sm text-yellow-600 dark:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                        </svg>
+                                        Marcar enviada
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <!-- Table Footer with Totals -->
+                <tfoot class="bg-gray-50 dark:bg-gray-700/50 border-t-2 border-gray-200 dark:border-gray-600">
+                    <tr>
+                        <td colspan="4" class="px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Total {{ remesas|length }} remesa{% if remesas|length != 1 %}s{% endif %}
+                        </td>
+                        <td class="px-4 py-3 text-sm text-right font-medium text-gray-700 dark:text-gray-300">
+                            {{ total_operaciones|default:"0" }} ops
+                        </td>
+                        <td class="px-4 py-3 text-sm text-right font-bold text-gray-900 dark:text-white">
+                            {{ total_importe|floatformat:2|default:"0,00" }} EUR
+                        </td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+            {% else %}
+            <!-- Empty State -->
+            <div class="px-6 py-16 text-center">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-1">No hay remesas</h3>
+                <p class="text-gray-500 dark:text-gray-400 mb-4">
+                    {% if filters.estado %}
+                    No hay remesas con estado "{{ filters.estado }}"
+                    {% else %}
+                    Crea tu primera remesa SEPA para cobrar facturas pendientes
+                    {% endif %}
+                </p>
+                <div class="flex items-center justify-center gap-3">
+                    {% if filters.estado %}
+                    <a href="{% url 'ledger:remesas_list' %}" class="text-blue-600 dark:text-blue-400 hover:underline text-sm">
+                        Ver todas las remesas
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'ledger:remesa_create' %}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg text-sm transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        Nueva Remesa
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Info callout -->
+        <div class="mt-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+            <div class="flex">
+                <svg class="w-5 h-5 text-blue-500 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                </svg>
+                <div class="text-sm text-blue-800 dark:text-blue-200">
+                    <p class="font-medium mb-1">Formato SEPA B2B (pain.008.001.02)</p>
+                    <p class="text-blue-700 dark:text-blue-300">
+                        Las remesas se generan en formato ISO 20022 compatible con la banca espa&#241;ola.
+                        Descarga el XML y s&#250;belo a tu banca electr&#243;nica para procesar los adeudos directos.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back link -->
+        <div class="mt-6">
+            <a href="{% url 'ledger:dashboard' %}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white inline-flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Volver al dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

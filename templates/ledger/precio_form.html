@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - AEGISfor{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-3xl mx-auto">
+        <!-- Header -->
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ title }}</h1>
+            <p class="mt-1 text-gray-600 dark:text-gray-400">
+                {% if precio %}Modificar precio de fórmula{% else %}Crear nuevo precio para facturación{% endif %}
+            </p>
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Basic Info -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Información básica</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <label for="descripcion" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Descripción <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="descripcion" id="descripcion" required
+                               value="{{ precio.descripcion|default:'' }}"
+                               placeholder=""
+                               class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="formula" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Fórmula específica
+                        </label>
+                        <select name="formula" id="formula"
+                                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">-- Precio genérico (todas) --</option>
+                            {% for f in formulas %}
+                            <option value="{{ f.pk }}" {% if precio.formula_id == f.pk %}selected{% endif %}>{{ f.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Dejar vacío para precio genérico</p>
+                    </div>
+
+                    <div>
+                        <label for="forma_farmaceutica" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Forma farmacéutica
+                        </label>
+                        <select name="forma_farmaceutica" id="forma_farmaceutica"
+                                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                            {% for value, label in formas_farmaceuticas %}
+                            <option value="{{ value }}" {% if precio.forma_farmaceutica == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Precio</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="tipo_precio" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Tipo de precio
+                        </label>
+                        <select name="tipo_precio" id="tipo_precio"
+                                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                            <option value="fijo" {% if not precio or precio.tipo_precio == 'fijo' %}selected{% endif %}>Precio fijo</option>
+                            <option value="calculado" {% if precio.tipo_precio == 'calculado' %}selected{% endif %}>Calculado</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="precio_unitario" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Precio unitario (€) <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="precio_unitario" id="precio_unitario" required
+                               value="{{ precio.precio_unitario|default:'' }}"
+                               placeholder="0,00"
+                               class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Sin IVA</p>
+                    </div>
+
+                    <div>
+                        <label for="tipo_iva" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            IVA (%)
+                        </label>
+                        <select name="tipo_iva" id="tipo_iva"
+                                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                            <option value="4" {% if not precio or precio.tipo_iva == 4 %}selected{% endif %}>4% - Superreducido (medicamentos)</option>
+                            <option value="10" {% if precio.tipo_iva == 10 %}selected{% endif %}>10% - Reducido</option>
+                            <option value="21" {% if precio.tipo_iva == 21 %}selected{% endif %}>21% - General</option>
+                            <option value="0" {% if precio.tipo_iva == 0 %}selected{% endif %}>0% - Exento</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Breakdown (collapsible) -->
+            <details class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                <summary class="px-6 py-4 cursor-pointer text-lg font-semibold text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg">
+                    Desglose de costes (opcional)
+                </summary>
+                <div class="px-6 pb-6 pt-2 border-t border-gray-200 dark:border-gray-700">
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                        Para referencia o para precios calculados automáticamente
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label for="coste_materias_primas" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Materias primas (€)
+                            </label>
+                            <input type="text" name="coste_materias_primas" id="coste_materias_primas"
+                                   value="{{ precio.coste_materias_primas|default:'' }}"
+                                   placeholder="0,00"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="coste_acondicionamiento" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Acondicionamiento (€)
+                            </label>
+                            <input type="text" name="coste_acondicionamiento" id="coste_acondicionamiento"
+                                   value="{{ precio.coste_acondicionamiento|default:'' }}"
+                                   placeholder="0,00"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="honorarios_elaboracion" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Honorarios elaboración (€)
+                            </label>
+                            <input type="text" name="honorarios_elaboracion" id="honorarios_elaboracion"
+                                   value="{{ precio.honorarios_elaboracion|default:'' }}"
+                                   placeholder="0,00"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="otros_costes" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Otros costes (€)
+                            </label>
+                            <input type="text" name="otros_costes" id="otros_costes"
+                                   value="{{ precio.otros_costes|default:'' }}"
+                                   placeholder="0,00"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="margen_aplicado" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Margen (%)
+                            </label>
+                            <input type="text" name="margen_aplicado" id="margen_aplicado"
+                                   value="{{ precio.margen_aplicado|default:'' }}"
+                                   placeholder="30"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Elaboration Info -->
+            <details class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                <summary class="px-6 py-4 cursor-pointer text-lg font-semibold text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg">
+                    Elaboración y descuentos
+                </summary>
+                <div class="px-6 pb-6 pt-2 border-t border-gray-200 dark:border-gray-700">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label for="tiempo_elaboracion_minutos" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Tiempo elaboración (min)
+                            </label>
+                            <input type="number" name="tiempo_elaboracion_minutos" id="tiempo_elaboracion_minutos"
+                                   value="{{ precio.tiempo_elaboracion_minutos|default:'' }}"
+                                   placeholder="30"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="dificultad" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Dificultad
+                            </label>
+                            <select name="dificultad" id="dificultad"
+                                    class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                                {% for value, label in dificultades %}
+                                <option value="{{ value }}" {% if precio.dificultad == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="descuento_desde_unidades" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Descuento desde (uds)
+                            </label>
+                            <input type="number" name="descuento_desde_unidades" id="descuento_desde_unidades"
+                                   value="{{ precio.descuento_desde_unidades|default:'0' }}"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="descuento_porcentaje" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Descuento (%)
+                            </label>
+                            <input type="text" name="descuento_porcentaje" id="descuento_porcentaje"
+                                   value="{{ precio.descuento_porcentaje|default:'0' }}"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Notes and Status -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label for="notas" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Notas
+                        </label>
+                        <textarea name="notas" id="notas" rows="2"
+                                  placeholder="Observaciones sobre este precio..."
+                                  class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">{{ precio.notas|default:'' }}</textarea>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" name="activo" id="activo"
+                               {% if not precio or precio.activo %}checked{% endif %}
+                               class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+                        <label for="activo" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Precio activo
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-end gap-3">
+                <a href="{% url 'ledger:precios_list' %}"
+                   class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    Cancelar
+                </a>
+                <button type="submit"
+                        class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">
+                    {% if precio %}Guardar cambios{% else %}Crear precio{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

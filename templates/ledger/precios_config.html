@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Configuración de Precios - AEGISfor{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Configuración de Precios</h1>
+            <p class="mt-1 text-gray-600 dark:text-gray-400">
+                Parámetros generales para el cálculo de precios
+            </p>
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Parámetros generales</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="factor_p" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Factor P (regional)
+                        </label>
+                        <input type="text" name="factor_p" id="factor_p"
+                               value="{{ config.factor_p|default:'1.0000' }}"
+                               class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Coeficiente regional para honorarios</p>
+                    </div>
+
+                    <div>
+                        <label for="iva_default" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            IVA por defecto (%)
+                        </label>
+                        <select name="iva_default" id="iva_default"
+                                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                            <option value="4" {% if config.iva_default == 4 %}selected{% endif %}>4% - Superreducido</option>
+                            <option value="10" {% if config.iva_default == 10 %}selected{% endif %}>10% - Reducido</option>
+                            <option value="21" {% if config.iva_default == 21 %}selected{% endif %}>21% - General</option>
+                        </select>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">4% para fórmulas magistrales</p>
+                    </div>
+
+                    <div>
+                        <label for="margen_default" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Margen por defecto (%)
+                        </label>
+                        <input type="text" name="margen_default" id="margen_default"
+                               value="{{ config.margen_default|default:'30' }}"
+                               class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="importe_minimo" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Importe mínimo pedido (€)
+                        </label>
+                        <input type="text" name="importe_minimo" id="importe_minimo"
+                               value="{{ config.importe_minimo|default:'0' }}"
+                               class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recargos</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="recargo_urgencia" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Recargo urgencia (%)
+                        </label>
+                        <input type="text" name="recargo_urgencia" id="recargo_urgencia"
+                               value="{{ config.recargo_urgencia|default:'25' }}"
+                               class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Costes hora (para cálculo detallado)</h2>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Opcional - para calcular honorarios basados en tiempo</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="coste_hora_farmaceutico" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Coste hora farmacéutico (€)
+                        </label>
+                        <input type="text" name="coste_hora_farmaceutico" id="coste_hora_farmaceutico"
+                               value="{{ config.coste_hora_farmaceutico|default:'' }}"
+                               placeholder=""
+                               class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="coste_hora_tecnico" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Coste hora técnico (€)
+                        </label>
+                        <input type="text" name="coste_hora_tecnico" id="coste_hora_tecnico"
+                               value="{{ config.coste_hora_tecnico|default:'' }}"
+                               placeholder=""
+                               class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <a href="{% url 'ledger:precios_list' %}"
+                   class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+                    Cancelar
+                </a>
+                <button type="submit"
+                        class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg">
+                    Guardar configuración
+                </button>
+            </div>
+        </form>
+
+        <!-- Telemetry Section -->
+        <div class="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Telemetría de Elaboración</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Tiempos reales calculados desde el proceso de elaboración
+                    </p>
+                </div>
+                <form method="post" action="{% url 'ledger:sincronizar_telemetria' %}">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Sincronizar tiempos
+                    </button>
+                </form>
+            </div>
+
+            {% if estadisticas_tiempo %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Fórmula / Forma</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Elaboraciones</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Promedio</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Mín - Máx</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% for est in estadisticas_tiempo %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                            <td class="px-4 py-3 text-sm text-gray-900 dark:text-white">
+                                {% if est.formula %}
+                                    {{ est.formula.nombre }}
+                                {% else %}
+                                    <span class="text-gray-500">{{ est.forma_farmaceutica }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 text-right text-sm text-gray-600 dark:text-gray-400">
+                                {{ est.num_elaboraciones }}
+                            </td>
+                            <td class="px-4 py-3 text-right text-sm font-medium text-gray-900 dark:text-white">
+                                {{ est.minutos_promedio }} min
+                            </td>
+                            <td class="px-4 py-3 text-right text-sm text-gray-600 dark:text-gray-400">
+                                {{ est.minutos_minimo }} - {{ est.minutos_maximo }} min
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-8">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p class="mt-4 text-gray-500 dark:text-gray-400">No hay estadísticas de telemetría disponibles</p>
+                <p class="text-sm text-gray-400 dark:text-gray-500">
+                    Los tiempos se calculan automáticamente cuando se aprueban hojas de elaboración
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Info about telemetry -->
+        <div class="mt-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+            <div class="flex items-start">
+                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                </svg>
+                <div class="text-sm text-blue-800 dark:text-blue-200">
+                    <p><strong>¿Cómo funciona?</strong></p>
+                    <ul class="mt-2 list-disc list-inside space-y-1">
+                        <li>Los tiempos se registran automáticamente durante el proceso de elaboración</li>
+                        <li>Al aprobar una hoja de elaboración, se calculan las estadísticas</li>
+                        <li>Use "Sincronizar tiempos" para actualizar los tiempos en las fichas de precios</li>
+                        <li>Los tiempos permiten calcular honorarios basados en tiempo real</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

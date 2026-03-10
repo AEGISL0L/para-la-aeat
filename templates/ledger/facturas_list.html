@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Facturas - AEGISfor{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header - Mobile optimized -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Ingresos</h1>
+                <p class="text-gray-600 dark:text-gray-400">Gestión de facturas emitidas</p>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Export Dropdown -->
+                <div class="relative" x-data="{ open: false }">
+                    <button @click="open = !open" type="button" class="inline-flex items-center justify-center px-3 sm:px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium rounded-xl sm:rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-95 transition-all">
+                        <span class="hidden sm:inline">Exportar</span>
+                        <svg class="w-5 h-5 sm:w-4 sm:h-4 sm:ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-10">
+                        <a href="?{{ request.GET.urlencode }}&export=csv" class="block px-4 py-3 sm:py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-t-lg active:bg-gray-200">
+                            <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            Exportar CSV
+                        </a>
+                        <a href="?{{ request.GET.urlencode }}&export=pdf" class="block px-4 py-3 sm:py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-b-lg active:bg-gray-200">
+                            <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            Exportar PDF
+                        </a>
+                    </div>
+                </div>
+                <a href="{% url 'ledger:factura_create' %}" class="inline-flex items-center justify-center px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl sm:rounded-lg active:scale-95 transition-all">
+                    <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Crear factura</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="flex gap-6">
+            <!-- Left Sidebar -->
+            <div class="w-48 flex-shrink-0 hidden lg:block">
+                <nav class="space-y-1">
+                    <p class="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">Facturas emitidas</p>
+                    <a href="{% url 'ledger:facturas_list' %}" class="block px-3 py-2 text-sm font-medium rounded-lg {% if not filters.tipo %}bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300{% else %}text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700{% endif %}">
+                        Ordinarias
+                    </a>
+                    <a href="?tipo=simplificada" class="block px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
+                        Simplificadas
+                    </a>
+                    <a href="?tipo=rectificativa" class="block px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
+                        Rectificativas
+                    </a>
+                    <p class="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700 mt-4">Otros</p>
+                    <a href="{% url 'ledger:remesas_list' %}" class="block px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
+                        Remesas SEPA
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="flex-1 min-w-0">
+                <!-- Status Filter Tabs -->
+                <div class="bg-white dark:bg-gray-800 rounded-t-lg border border-b-0 border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between px-4 py-3">
+                        <!-- Search -->
+                        <div class="flex items-center space-x-2">
+                            <form method="get" class="flex items-center">
+                                {% if filters.estado %}<input type="hidden" name="estado" value="{{ filters.estado }}">{% endif %}
+                                {% if filters.dispensadora %}<input type="hidden" name="dispensadora" value="{{ filters.dispensadora }}">{% endif %}
+                                <input type="text" name="q" value="{{ filters.q }}" placeholder="Buscar..." class="w-48 px-3 py-1.5 text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                                <button type="submit" class="ml-2 px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600">
+                                    Buscar
+                                </button>
+                            </form>
+                            <!-- Filters Toggle -->
+                            <button type="button" onclick="document.getElementById('filters-panel').classList.toggle('hidden')" class="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+                                <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                                Filtros
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Status Tabs -->
+                    <div class="border-t border-gray-200 dark:border-gray-700 px-4">
+                        <nav class="flex space-x-4 overflow-x-auto" aria-label="Tabs">
+                            <a href="{% url 'ledger:facturas_list' %}" class="px-3 py-3 text-sm font-medium border-b-2 {% if not filters.estado %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300{% endif %}">
+                                Todas
+                                {% if counts.total %}<span class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-gray-100 dark:bg-gray-700">{{ counts.total }}</span>{% endif %}
+                            </a>
+                            <a href="?estado=borrador" class="px-3 py-3 text-sm font-medium border-b-2 {% if filters.estado == 'borrador' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300{% endif %}">
+                                Borradores
+                                {% if counts.borrador %}<span class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-gray-100 dark:bg-gray-700">{{ counts.borrador }}</span>{% endif %}
+                            </a>
+                            <a href="?estado=emitida" class="px-3 py-3 text-sm font-medium border-b-2 {% if filters.estado == 'emitida' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300{% endif %}">
+                                Emitidas
+                                {% if counts.emitida %}<span class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-blue-100 dark:bg-blue-900">{{ counts.emitida }}</span>{% endif %}
+                            </a>
+                            <a href="?estado=enviada" class="px-3 py-3 text-sm font-medium border-b-2 {% if filters.estado == 'enviada' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300{% endif %}">
+                                Enviadas
+                            </a>
+                            <a href="?estado=cobrada" class="px-3 py-3 text-sm font-medium border-b-2 {% if filters.estado == 'cobrada' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300{% endif %}">
+                                Cobradas
+                                {% if counts.cobrada %}<span class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300">{{ counts.cobrada }}</span>{% endif %}
+                            </a>
+                            <a href="?estado=vencida" class="px-3 py-3 text-sm font-medium border-b-2 {% if filters.estado == 'vencida' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300{% endif %}">
+                                <span class="inline-flex items-center">
+                                    Vencidas
+                                    {% if counts.vencida %}<svg class="w-4 h-4 ml-1 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>{% endif %}
+                                </span>
+                            </a>
+                            <a href="?estado=anulada" class="px-3 py-3 text-sm font-medium border-b-2 {% if filters.estado == 'anulada' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300{% endif %}">
+                                Anuladas
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- Extended Filters Panel (hidden by default) -->
+                <div id="filters-panel" class="hidden bg-gray-50 dark:bg-gray-900 border-x border-gray-200 dark:border-gray-700 p-4">
+                    <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        {% if filters.estado %}<input type="hidden" name="estado" value="{{ filters.estado }}">{% endif %}
+                        <div>
+                            <label for="filter-dispensadora" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Dispensadora</label>
+                            <select name="dispensadora" id="filter-dispensadora" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                                <option value="">Todas</option>
+                                {% for disp in dispensadoras %}
+                                <option value="{{ disp.pk }}" {% if filters.dispensadora == disp.pk|stringformat:"s" %}selected{% endif %}>{{ disp.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="filter-desde" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Desde</label>
+                            <input type="date" name="desde" id="filter-desde" value="{{ filters.desde }}" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <div>
+                            <label for="filter-hasta" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Hasta</label>
+                            <input type="date" name="hasta" id="filter-hasta" value="{{ filters.hasta }}" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <div class="flex items-end space-x-2">
+                            <button type="submit" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white text-sm font-medium rounded-lg transition-colors">
+                                Aplicar
+                            </button>
+                            <a href="{% url 'ledger:facturas_list' %}" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm">
+                                Limpiar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Table -->
+                <div class="bg-white dark:bg-gray-800 rounded-b-lg border border-t-0 border-gray-200 dark:border-gray-700 overflow-hidden">
+                    {% if facturas %}
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th scope="col" class="px-4 py-3 text-left">
+                                    <input type="checkbox" id="select-all" class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500" aria-label="Seleccionar todas">
+                                </th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Número</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Estado</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Cliente</th>
+                                <th scope="col" class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Base imponible</th>
+                                <th scope="col" class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Total</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Fecha</th>
+                                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Vencimiento</th>
+                                <th scope="col" class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"></th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            {% for factura in facturas %}
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                <td class="px-4 py-3">
+                                    <input type="checkbox" name="factura_ids" value="{{ factura.pk }}" class="factura-checkbox rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500" aria-label="Seleccionar factura {{ factura.numero_completo }}">
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <a href="{% url 'ledger:factura_detail' factura.pk %}" class="text-blue-600 dark:text-blue-400 hover:underline font-medium text-sm">
+                                        {{ factura.numero_completo }}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    {% if factura.estado == 'borrador' %}
+                                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                                        <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-gray-400"></span>Borrador
+                                    </span>
+                                    {% elif factura.estado == 'emitida' %}
+                                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                                        <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-blue-500"></span>Emitida
+                                    </span>
+                                    {% elif factura.estado == 'enviada' %}
+                                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
+                                        <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-yellow-500"></span>Enviada
+                                    </span>
+                                    {% elif factura.estado == 'cobrada' %}
+                                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-300">
+                                        <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-teal-500"></span>Cobrada
+                                    </span>
+                                    {% elif factura.estado == 'anulada' %}
+                                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
+                                        <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-red-500"></span>Anulada
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                                    {{ factura.dispensadora.nombre|truncatechars:25 }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-500 dark:text-gray-400">
+                                    {{ factura.base_imponible|floatformat:2 }} EUR
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-right font-medium text-gray-900 dark:text-white">
+                                    {{ factura.total_factura|floatformat:2 }} EUR
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                    {{ factura.fecha_emision|date:"d/m/Y" }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm {% if factura.esta_vencida %}text-red-600 dark:text-red-400 font-medium{% else %}text-gray-500 dark:text-gray-400{% endif %}">
+                                    {{ factura.fecha_vencimiento|date:"d/m/Y" }}
+                                    {% if factura.esta_vencida %}
+                                    <svg class="w-4 h-4 inline ml-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-right">
+                                    <div class="relative" x-data="{ open: false }">
+                                        <button @click="open = !open" class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded" aria-label="Acciones">
+                                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"></path></svg>
+                                        </button>
+                                        <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-1 w-44 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-10">
+                                            <a href="{% url 'ledger:factura_detail' factura.pk %}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-t-lg">Ver detalle</a>
+                                            <a href="{% url 'ledger:factura_pdf' factura.pk %}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Descargar PDF</a>
+                                            <a href="{% url 'ledger:factura_xml' factura.pk %}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Descargar XML</a>
+                                            {% if factura.estado == 'borrador' %}
+                                            <hr class="border-gray-200 dark:border-gray-700">
+                                            <button type="button" class="block w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-b-lg">Eliminar</button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="text-center py-16">
+                        <div class="mx-auto w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
+                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white">No hay facturas</h3>
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+                            Con AEGISfor puedes gestionar la facturación de las solicitudes finalizadas. Las facturas se generan automáticamente en formato Facturae 3.2.2.
+                        </p>
+                        <div class="mt-6">
+                            <a href="{% url 'ledger:factura_create' %}" class="inline-flex items-center px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg transition-colors">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                </svg>
+                                Crear factura
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Back link -->
+        <div class="mt-6">
+            <a href="{% url 'ledger:dashboard' %}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                ← Volver al panel
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAll = document.getElementById('select-all');
+    const checkboxes = document.querySelectorAll('.factura-checkbox');
+
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            checkboxes.forEach(cb => cb.checked = this.checked);
+        });
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', function() {
+                selectAll.checked = Array.from(checkboxes).every(c => c.checked);
+                selectAll.indeterminate = Array.from(checkboxes).some(c => c.checked) && !selectAll.checked;
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

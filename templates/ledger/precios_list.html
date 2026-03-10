@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Precios de Fórmulas - AEGISfor{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Precios de Fórmulas</h1>
+                <p class="mt-1 text-gray-600 dark:text-gray-400">
+                    Configure los precios de sus fórmulas magistrales
+                </p>
+            </div>
+            <div class="flex gap-2">
+                <a href="{% url 'ledger:precios_config' %}"
+                   class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Configuración
+                </a>
+                <a href="{% url 'ledger:precio_create' %}"
+                   class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    Nuevo Precio
+                </a>
+            </div>
+        </div>
+
+        {% if not config_precios %}
+        <!-- Config Warning -->
+        <div class="mb-6 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+            <div class="flex items-start">
+                <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                </svg>
+                <div>
+                    <p class="text-amber-800 dark:text-amber-200 font-medium">Configure los parámetros de precios</p>
+                    <p class="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                        Defina el IVA por defecto, márgenes y otros parámetros.
+                    </p>
+                    <a href="{% url 'ledger:precios_config' %}" class="text-sm text-amber-600 dark:text-amber-400 hover:underline mt-2 inline-block">
+                        Configurar ahora →
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Info Box -->
+        <div class="mb-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+            <div class="flex items-start">
+                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                </svg>
+                <div class="text-sm text-blue-800 dark:text-blue-200">
+                    <p><strong>Precio genérico:</strong> Si no asocia una fórmula, el precio se aplicará a todas las solicitudes sin precio específico.</p>
+                    <p class="mt-1"><strong>IVA:</strong> Las fórmulas magistrales tributan al 4% superreducido (art. 91 Ley 37/1992).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prices List -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+            {% if precios %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Descripción</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Forma</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Precio</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">IVA</th>
+                            <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Estado</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% for precio in precios %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 {% if not precio.activo %}opacity-50{% endif %}">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    {% if not precio.formula %}
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 dark:bg-purple-900/50 text-purple-800 dark:text-purple-300 mr-2">
+                                        Genérico
+                                    </span>
+                                    {% endif %}
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900 dark:text-white">{{ precio.descripcion }}</p>
+                                        {% if precio.formula %}
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ precio.formula.nombre }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">
+                                {{ precio.get_forma_farmaceutica_display }}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ precio.precio_unitario|floatformat:2 }} €</span>
+                                {% if precio.tipo_precio == 'calculado' %}
+                                <span class="block text-xs text-gray-500 dark:text-gray-400">calculado</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-right text-sm text-gray-600 dark:text-gray-400">
+                                {{ precio.tipo_iva|floatformat:0 }}%
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                {% if precio.activo %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300">
+                                    Activo
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+                                    Inactivo
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <a href="{% url 'ledger:precio_edit' precio.pk %}"
+                                   class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 text-sm font-medium">
+                                    Editar
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="px-6 py-12 text-center">
+                <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <p class="text-gray-500 dark:text-gray-400 mb-4">No hay precios configurados</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+                    Cree al menos un precio genérico para poder facturar
+                </p>
+                <a href="{% url 'ledger:precio_create' %}"
+                   class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    Crear primer precio
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Back link -->
+        <div class="mt-6">
+            <a href="{% url 'ledger:dashboard' %}" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                ← Volver al panel
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

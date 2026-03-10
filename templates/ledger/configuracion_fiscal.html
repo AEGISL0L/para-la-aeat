@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block title %}Configuración Fiscal - AEGISfor{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="mb-6">
+        <div class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 mb-2">
+            <a href="{% url 'ledger:dashboard' %}" class="hover:text-gray-700 dark:hover:text-gray-300">Facturación</a>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            <span class="text-gray-900 dark:text-white">Configuración</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Configuración Fiscal</h1>
+        <p class="text-gray-600 dark:text-gray-400">Datos fiscales de tu farmacia elaboradora</p>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="mb-6">
+        {% for message in messages %}
+        <div class="p-4 rounded-lg {% if message.tags == 'error' %}bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200{% else %}bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if created %}
+    <div class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+        <div class="flex">
+            <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+            </svg>
+            <p class="text-blue-800 dark:text-blue-200">
+                <strong>Primera configuración:</strong> Complete los datos fiscales de su farmacia para poder generar facturas.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="flex flex-col lg:flex-row gap-6" x-data="{ activeSection: 'datos-fiscales' }">
+        <!-- Sidebar Navigation -->
+        <div class="w-full lg:w-56 flex-shrink-0">
+            <nav class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <!-- Datos Generales -->
+                <div class="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
+                    <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Datos Generales</p>
+                </div>
+                <div class="p-2 space-y-1">
+                    <button @click="activeSection = 'datos-fiscales'; document.getElementById('datos-fiscales').scrollIntoView({behavior: 'smooth', block: 'start'})"
+                            :class="activeSection === 'datos-fiscales' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-l-2 border-blue-500' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'"
+                            class="w-full flex items-center px-3 py-3 sm:py-2 min-h-[44px] sm:min-h-0 text-sm font-medium rounded-r-lg active:scale-[0.98] transition-all">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        Datos fiscales
+                    </button>
+                    <button @click="activeSection = 'series'; document.getElementById('series').scrollIntoView({behavior: 'smooth', block: 'start'})"
+                            :class="activeSection === 'series' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-l-2 border-blue-500' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'"
+                            class="w-full flex items-center px-3 py-3 sm:py-2 min-h-[44px] sm:min-h-0 text-sm font-medium rounded-r-lg active:scale-[0.98] transition-all">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path></svg>
+                        Series de facturación
+                    </button>
+                    <button @click="activeSection = 'iva'; document.getElementById('iva').scrollIntoView({behavior: 'smooth', block: 'start'})"
+                            :class="activeSection === 'iva' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-l-2 border-blue-500' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'"
+                            class="w-full flex items-center px-3 py-3 sm:py-2 min-h-[44px] sm:min-h-0 text-sm font-medium rounded-r-lg active:scale-[0.98] transition-all">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        Configuración IVA
+                    </button>
+                </div>
+
+                <!-- VERI*FACTU -->
+                <div class="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-y border-gray-200 dark:border-gray-700">
+                    <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">VERI*FACTU</p>
+                </div>
+                <div class="p-2">
+                    <button @click="activeSection = 'verifactu'; document.getElementById('verifactu').scrollIntoView({behavior: 'smooth', block: 'start'})"
+                            :class="activeSection === 'verifactu' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-l-2 border-blue-500' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'"
+                            class="w-full flex items-center px-3 py-3 sm:py-2 min-h-[44px] sm:min-h-0 text-sm font-medium rounded-r-lg active:scale-[0.98] transition-all">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        Certificado digital
+                    </button>
+                </div>
+
+                <!-- Cobros SEPA -->
+                <div class="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-y border-gray-200 dark:border-gray-700">
+                    <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Cobros SEPA</p>
+                </div>
+                <div class="p-2">
+                    <button @click="activeSection = 'sepa'; document.getElementById('sepa').scrollIntoView({behavior: 'smooth', block: 'start'})"
+                            :class="activeSection === 'sepa' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-l-2 border-blue-500' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'"
+                            class="w-full flex items-center px-3 py-3 sm:py-2 min-h-[44px] sm:min-h-0 text-sm font-medium rounded-r-lg active:scale-[0.98] transition-all">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                        Datos bancarios
+                    </button>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 min-w-0">
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Datos Fiscales -->
+                <div id="datos-fiscales" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 scroll-mt-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Datos Fiscales</h2>
+                        {% if config.nif %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 dark:bg-teal-900/30 text-teal-800 dark:text-teal-300">
+                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            Configurado
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="md:col-span-2">
+                            <label for="razon_social" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Razón Social *</label>
+                            <input type="text" name="razon_social" id="razon_social" required
+                                   value="{{ config.razon_social }}"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="nif" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">NIF/CIF *</label>
+                            <input type="text" name="nif" id="nif" required
+                                   value="{{ config.nif }}"
+                                   placeholder=""
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="codigo_postal" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Codigo Postal</label>
+                            <input type="text" name="codigo_postal" id="codigo_postal"
+                                   value="{{ config.codigo_postal }}"
+                                   placeholder=""
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="direccion_fiscal" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Direccion Fiscal *</label>
+                            <textarea name="direccion_fiscal" id="direccion_fiscal" rows="2" required
+                                      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">{{ config.direccion_fiscal }}</textarea>
+                        </div>
+                        <div>
+                            <label for="localidad" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Localidad</label>
+                            <input type="text" name="localidad" id="localidad"
+                                   value="{{ config.localidad }}"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="provincia" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Provincia</label>
+                            <input type="text" name="provincia" id="provincia"
+                                   value="{{ config.provincia }}"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Series de Facturacion -->
+                <div id="series" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 scroll-mt-4">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Series de Facturacion</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="serie_facturas" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Serie de Facturas</label>
+                            <input type="text" name="serie_facturas" id="serie_facturas"
+                                   value="{{ config.serie_facturas }}"
+                                   placeholder="F"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Prefijo para numeracion (ej: F, FACT, 2026)</p>
+                        </div>
+                        <div>
+                            <label for="siguiente_numero" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Siguiente Numero</label>
+                            <input type="number" name="siguiente_numero" id="siguiente_numero" min="1"
+                                   value="{{ config.siguiente_numero }}"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <!-- Preview -->
+                    <div class="mt-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            <span class="font-medium">Proxima factura:</span>
+                            <span class="ml-2 font-mono text-gray-900 dark:text-white">{{ config.serie_facturas|default:"F" }}-{{ config.siguiente_numero|default:"1" }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Configuracion IVA -->
+                <div id="iva" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 scroll-mt-4">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Configuracion IVA</h2>
+
+                    <!-- Info callout -->
+                    <div class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <div class="flex">
+                            <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                            </svg>
+                            <p class="text-sm text-blue-800 dark:text-blue-200">
+                                Las formulas magistrales tributan al <strong>tipo superreducido del 4%</strong> de IVA (art. 91 Ley 37/1992), al igual que otros medicamentos de uso humano.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="tipo_iva_default" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tipo IVA por defecto (%)</label>
+                            <select name="tipo_iva_default" id="tipo_iva_default"
+                                    class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                                <option value="4" {% if config.tipo_iva_default == 4 or not config.tipo_iva_default %}selected{% endif %}>4% - Super reducido (medicamentos)</option>
+                                <option value="0" {% if config.tipo_iva_default == 0 %}selected{% endif %}>0% - Exento</option>
+                                <option value="10" {% if config.tipo_iva_default == 10 %}selected{% endif %}>10% - Reducido</option>
+                                <option value="21" {% if config.tipo_iva_default == 21 %}selected{% endif %}>21% - General</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center pt-6">
+                            <input type="checkbox" name="exento_iva" id="exento_iva"
+                                   {% if config.exento_iva %}checked{% endif %}
+                                   class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+                            <label for="exento_iva" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Marcar como exento (solo casos especiales)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VERI*FACTU / Certificado Digital -->
+                <div id="verifactu" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 scroll-mt-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Certificado Digital</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Firma electronica para VERI*FACTU</p>
+                        </div>
+                        {% if config.certificado_digital %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 dark:bg-teal-900/30 text-teal-800 dark:text-teal-300">
+                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            Certificado activo
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300">
+                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                            Pendiente
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Info callout -->
+                    <div class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <div class="flex">
+                            <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                            </svg>
+                            <div class="text-sm text-blue-800 dark:text-blue-200">
+                                <p>Obligatorio desde enero 2027 segun Real Decreto 1007/2023. Necesitaras un certificado digital cualificado.</p>
+                                <a href="https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center mt-1 text-blue-600 dark:text-blue-400 hover:underline">
+                                    Mas informacion en la AEAT
+                                    <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="certificado_digital" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Certificado (.p12 / .pfx)</label>
+                            {% if config.certificado_digital %}
+                            <div class="mb-2 p-2 bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800 rounded-lg">
+                                <div class="flex items-center text-sm text-teal-700 dark:text-teal-300">
+                                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    Certificado cargado correctamente
+                                </div>
+                            </div>
+                            {% endif %}
+                            <input type="file" name="certificado_digital" id="certificado_digital" accept=".p12,.pfx"
+                                   class="w-full text-sm text-gray-500 dark:text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900 dark:file:text-blue-300">
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{% if config.certificado_digital %}Subir nuevo certificado para reemplazar{% else %}Certificado PKCS#12{% endif %}</p>
+                        </div>
+                        <div>
+                            <label for="password_certificado" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Contrasena del Certificado</label>
+                            <input type="password" name="password_certificado" id="password_certificado"
+                                   placeholder="{% if config.certificado_digital %}(sin cambios){% else %}Contrasena{% endif %}"
+                                   autocomplete="new-password"
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500">
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Se almacena de forma cifrada</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Datos Bancarios SEPA -->
+                <div id="sepa" class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 scroll-mt-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Datos Bancarios</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Para cobros por adeudo directo SEPA B2B</p>
+                        </div>
+                        {% if config.iban and config.identificador_acreedor %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 dark:bg-teal-900/30 text-teal-800 dark:text-teal-300">
+                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            Configurado
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="iban" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">IBAN</label>
+                            <input type="text" name="iban" id="iban"
+                                   value="{{ config.iban }}"
+                                   placeholder=""
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500 font-mono">
+                        </div>
+                        <div>
+                            <label for="bic" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">BIC/SWIFT</label>
+                            <input type="text" name="bic" id="bic"
+                                   value="{{ config.bic }}"
+                                   placeholder=""
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500 font-mono">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="identificador_acreedor" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Identificador de Acreedor SEPA *</label>
+                            <input type="text" name="identificador_acreedor" id="identificador_acreedor"
+                                   value="{{ config.identificador_acreedor }}"
+                                   placeholder=""
+                                   class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500 font-mono">
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Creditor Identifier obligatorio para emitir remesas SEPA B2B</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions - Mobile optimized with 44px touch targets -->
+                <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center sm:justify-between gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <a href="{% url 'ledger:dashboard' %}" class="inline-flex items-center justify-center px-5 py-3 sm:py-2 min-h-[44px] sm:min-h-0 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white bg-gray-100 dark:bg-gray-700 sm:bg-transparent rounded-xl sm:rounded-lg active:scale-95 transition-all">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Volver al panel
+                    </a>
+                    <button type="submit" class="inline-flex items-center justify-center px-6 py-3 sm:py-2 min-h-[44px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl sm:rounded-lg active:scale-95 transition-all">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Guardar configuracion
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

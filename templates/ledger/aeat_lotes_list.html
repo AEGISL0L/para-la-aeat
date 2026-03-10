@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Lotes de Envío AEAT - AEGISfor{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-6" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3 text-sm">
+                <li>
+                    <a href="{% url 'ledger:dashboard' %}" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                        Facturación
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-4 h-4 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        <a href="{% url 'ledger:aeat_panel' %}" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                            VERI*FACTU
+                        </a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-4 h-4 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span class="text-gray-700 dark:text-gray-200 font-medium">Lotes</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Lotes de Envío AEAT</h1>
+                <p class="text-gray-600 dark:text-gray-400">Historial de envíos por lote a la Agencia Tributaria</p>
+            </div>
+            <a href="{% url 'ledger:aeat_panel' %}"
+               class="inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2 min-h-[44px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl sm:rounded-lg active:scale-95 transition-all shadow-sm">
+                <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+                <span class="hidden sm:inline">Panel VERI*FACTU</span>
+            </a>
+        </div>
+
+        <!-- Status tabs -->
+        <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
+            <nav class="flex gap-1 -mb-px overflow-x-auto" aria-label="Tabs">
+                <a href="{% url 'ledger:aeat_lotes_list' %}"
+                   class="{% if not request.GET.estado %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400{% endif %} whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm transition-colors">
+                    Todos
+                    <span class="ml-2 py-0.5 px-2 rounded-full text-xs {% if not request.GET.estado %}bg-blue-100 text-blue-600 dark:bg-blue-900/50 dark:text-blue-400{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400{% endif %}">{{ lotes|length }}</span>
+                </a>
+                <a href="?estado=completado"
+                   class="{% if request.GET.estado == 'completado' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400{% endif %} whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm flex items-center transition-colors">
+                    <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                    Completados
+                </a>
+                <a href="?estado=parcial"
+                   class="{% if request.GET.estado == 'parcial' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400{% endif %} whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm flex items-center transition-colors">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 mr-2"></span>
+                    Parciales
+                </a>
+                <a href="?estado=error"
+                   class="{% if request.GET.estado == 'error' %}border-blue-500 text-blue-600 dark:text-blue-400{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400{% endif %} whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm flex items-center transition-colors">
+                    <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
+                    Con errores
+                </a>
+            </nav>
+        </div>
+
+        {% if lotes %}
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Referencia</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Estado</th>
+                            <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Resultado</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider hidden sm:table-cell">Entorno</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Fecha</th>
+                            <th scope="col" class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                <span class="sr-only">Acciones</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                        {% for lote in lotes %}
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                            <td class="px-4 py-4">
+                                <a href="{% url 'ledger:aeat_lote_detail' lote.pk %}" class="font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                                    {{ lote.referencia }}
+                                </a>
+                                {% if lote.descripcion %}
+                                <p class="text-xs text-gray-500 dark:text-gray-400 truncate max-w-48">{{ lote.descripcion }}</p>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4">
+                                {% if lote.estado == 'completado' %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                    Completado
+                                </span>
+                                {% elif lote.estado == 'error' %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                    Error
+                                </span>
+                                {% elif lote.estado == 'parcial' %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    Parcial
+                                </span>
+                                {% elif lote.estado == 'enviando' %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                                    <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    Enviando
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                                    {{ lote.get_estado_display }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4">
+                                <div class="flex items-center justify-center gap-3 text-sm">
+                                    <span class="inline-flex items-center gap-1 text-green-600 dark:text-green-400" title="Correctas">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        {{ lote.facturas_correctas }}
+                                    </span>
+                                    <span class="text-gray-300 dark:text-gray-600">/</span>
+                                    <span class="text-gray-500 dark:text-gray-400">{{ lote.total_facturas }}</span>
+                                    {% if lote.facturas_error > 0 %}
+                                    <span class="inline-flex items-center gap-1 text-red-600 dark:text-red-400" title="Errores">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        {{ lote.facturas_error }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-4 py-4 text-sm hidden sm:table-cell">
+                                {% if lote.entorno == 'produccion' %}
+                                <span class="inline-flex items-center gap-1 text-green-600 dark:text-green-400">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                    Producción
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    {{ lote.entorno|title }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                {{ lote.created_at|date:"d/m/Y H:i" }}
+                            </td>
+                            <td class="px-4 py-4 text-right">
+                                <a href="{% url 'ledger:aeat_lote_detail' lote.pk %}"
+                                   class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                                   title="Ver detalle">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <!-- Empty state -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center">
+            <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+            </div>
+            <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-1">No hay lotes de envío</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                Aún no se ha enviado ningún lote de facturas a AEAT.
+            </p>
+            <a href="{% url 'ledger:aeat_panel' %}"
+               class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                </svg>
+                Ir al panel VERI*FACTU
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Info callout -->
+        <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
+            <div class="flex gap-3">
+                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                </svg>
+                <div class="text-sm">
+                    <p class="font-medium text-blue-800 dark:text-blue-200 mb-1">Sistema VERI*FACTU</p>
+                    <p class="text-blue-700 dark:text-blue-300">
+                        Los envíos a AEAT se realizan mediante SOAP API según el Real Decreto 1007/2023.
+                        Cada lote puede contener múltiples facturas y se procesa de forma asíncrona.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back link -->
+        <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <a href="{% url 'ledger:aeat_panel' %}"
+               class="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Volver al panel VERI*FACTU
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

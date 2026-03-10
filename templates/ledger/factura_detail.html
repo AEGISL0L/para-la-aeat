@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block title %}Factura {{ factura.numero_completo }} - AEGISfor{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-5xl mx-auto">
+        <!-- Navigation Header -->
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'ledger:facturas_list' %}" class="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded hover:bg-gray-100 dark:hover:bg-gray-700" aria-label="Volver a lista">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </a>
+                <h1 class="text-xl font-semibold text-gray-900 dark:text-white">{{ factura.numero_completo }}</h1>
+            </div>
+            <span class="text-sm text-gray-500 dark:text-gray-400">Factura</span>
+        </div>
+
+        <!-- Warning Banner for Overdue Invoices -->
+        {% if factura.esta_vencida and factura.estado != 'cobrada' and factura.estado != 'anulada' %}
+        <div class="mb-6 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+            <div class="flex items-start">
+                <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                </svg>
+                <div class="flex-1">
+                    <h3 class="font-medium text-yellow-800 dark:text-yellow-200">{{ factura.fecha_vencimiento|date:"d/m/Y" }} - Fecha de vencimiento superada</h3>
+                    <p class="mt-1 text-sm text-yellow-700 dark:text-yellow-300">
+                        Esta factura ha superado la fecha de vencimiento del pago y todavía no está marcada como cobrada.
+                    </p>
+                    <a href="#" class="mt-2 inline-block text-sm font-medium text-yellow-800 dark:text-yellow-200 hover:underline">
+                        Enviar recordatorio de pago al cliente →
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Status Bar and Actions -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <!-- Status Badge and Process Steps -->
+                <div class="flex items-center space-x-4">
+                    <!-- Status Badge -->
+                    {% if factura.estado == 'borrador' %}
+                    <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-lg bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                        <span class="w-2 h-2 mr-2 rounded-full bg-gray-400"></span>Borrador
+                    </span>
+                    {% elif factura.estado == 'emitida' %}
+                    <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                        <span class="w-2 h-2 mr-2 rounded-full bg-blue-500"></span>Emitida
+                    </span>
+                    {% elif factura.estado == 'enviada' %}
+                    <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-lg bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
+                        <span class="w-2 h-2 mr-2 rounded-full bg-yellow-500"></span>Enviada
+                    </span>
+                    {% elif factura.estado == 'cobrada' %}
+                    <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-lg bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-300">
+                        <span class="w-2 h-2 mr-2 rounded-full bg-teal-500"></span>Cobrada
+                    </span>
+                    {% elif factura.estado == 'anulada' %}
+                    <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-lg bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
+                        <span class="w-2 h-2 mr-2 rounded-full bg-red-500"></span>Anulada
+                    </span>
+                    {% endif %}
+
+                    <!-- Process Step Indicators -->
+                    <div class="hidden sm:flex items-center space-x-2">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-full {% if factura.estado != 'borrador' %}bg-teal-100 dark:bg-teal-900 text-teal-600 dark:text-teal-400{% else %}bg-gray-100 dark:bg-gray-700 text-gray-400{% endif %}" title="Emitida">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </span>
+                        <span class="w-6 h-0.5 {% if factura.estado == 'enviada' or factura.estado == 'cobrada' %}bg-teal-300 dark:bg-teal-700{% else %}bg-gray-200 dark:bg-gray-700{% endif %}"></span>
+                        <span class="flex items-center justify-center w-8 h-8 rounded-full {% if factura.estado == 'enviada' or factura.estado == 'cobrada' %}bg-teal-100 dark:bg-teal-900 text-teal-600 dark:text-teal-400{% else %}bg-gray-100 dark:bg-gray-700 text-gray-400{% endif %}" title="Enviada">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        </span>
+                        <span class="w-6 h-0.5 {% if factura.estado == 'cobrada' %}bg-teal-300 dark:bg-teal-700{% else %}bg-gray-200 dark:bg-gray-700{% endif %}"></span>
+                        <span class="flex items-center justify-center w-8 h-8 rounded-full {% if factura.estado == 'cobrada' %}bg-teal-100 dark:bg-teal-900 text-teal-600 dark:text-teal-400{% else %}bg-gray-100 dark:bg-gray-700 text-gray-400{% endif %}" title="Cobrada">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons - Mobile optimized -->
+                <div class="flex items-center gap-2">
+                    <!-- Download Dropdown -->
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" type="button" class="inline-flex items-center justify-center px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-xl sm:rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-95 transition-all">
+                            <svg class="w-5 h-5 sm:w-4 sm:h-4 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span class="hidden sm:inline">Descargar</span>
+                            <svg class="w-4 h-4 ml-1 sm:ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div x-show="open" @click.away="open = false" x-transition class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-10">
+                            <a href="{% url 'ledger:factura_pdf' factura.pk %}" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-t-lg">
+                                <svg class="w-4 h-4 mr-3 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                                <div>
+                                    <div class="font-medium">PDF</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">Factura con QR VERI*FACTU</div>
+                                </div>
+                            </a>
+                            <a href="{% url 'ledger:factura_xml' factura.pk %}" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 border-t border-gray-200 dark:border-gray-700">
+                                <svg class="w-4 h-4 mr-3 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                                <div>
+                                    <div class="font-medium">Facturae XML</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">Formato 3.2.2 sin firmar</div>
+                                </div>
+                            </a>
+                            <a href="{% url 'ledger:factura_xml_firmado' factura.pk %}" class="flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-b-lg border-t border-gray-200 dark:border-gray-700">
+                                <svg class="w-4 h-4 mr-3 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                                <div>
+                                    <div class="font-medium">Facturae XAdES</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">Firmado electrónicamente</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Register Payment Button -->
+                    {% if factura.estado != 'cobrada' and factura.estado != 'anulada' %}
+                    <a href="#" class="inline-flex items-center justify-center px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-xl sm:rounded-lg active:scale-95 transition-all">
+                        <svg class="w-5 h-5 sm:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span class="hidden sm:inline">Registrar cobro</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Metadata -->
+            <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-400">
+                <span class="mr-4"><strong>Cliente:</strong> <a href="#" class="text-blue-600 dark:text-blue-400 hover:underline">{{ factura.dispensadora.nombre }}</a></span>
+                <span class="mr-4"><strong>Formato:</strong> Facturae 3.2.2</span>
+                {% if factura.hash_factura %}<span><strong>Firma:</strong> VERI*FACTU</span>{% endif %}
+            </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <!-- Emisor -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Emisor</h2>
+                <p class="font-semibold text-gray-900 dark:text-white">{{ factura.elaboradora.nombre }}</p>
+                {% if factura.elaboradora.nif %}
+                <p class="text-sm text-gray-600 dark:text-gray-400">NIF: {{ factura.elaboradora.nif }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Cliente -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Cliente</h2>
+                <p class="font-semibold text-gray-900 dark:text-white">{{ factura.dispensadora.nombre }}</p>
+                {% if factura.dispensadora.nif %}
+                <p class="text-sm text-gray-600 dark:text-gray-400">NIF: {{ factura.dispensadora.nif }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400">Fecha emision</p>
+                    <p class="font-medium text-gray-900 dark:text-white">{{ factura.fecha_emision|date:"d/m/Y" }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400">Fecha vencimiento</p>
+                    <p class="font-medium text-gray-900 dark:text-white">{{ factura.fecha_vencimiento|date:"d/m/Y" }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400">Periodo desde</p>
+                    <p class="font-medium text-gray-900 dark:text-white">{{ factura.periodo_desde|date:"d/m/Y" }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400">Periodo hasta</p>
+                    <p class="font-medium text-gray-900 dark:text-white">{{ factura.periodo_hasta|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lines Table -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden mb-6">
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Lineas de factura</h2>
+            </div>
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead class="bg-gray-50 dark:bg-gray-700">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">#</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Descripcion</th>
+                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Cant.</th>
+                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">P. Unit.</th>
+                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Dto.</th>
+                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Base</th>
+                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">IVA</th>
+                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for linea in lineas %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{{ linea.orden }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">
+                            {{ linea.descripcion|truncatewords:10 }}
+                            {% if linea.solicitud %}
+                            <a href="{% url 'solicitudes:solicitud_detail' linea.solicitud.pk %}" class="ml-2 text-blue-600 dark:text-blue-400 hover:underline text-xs">[ver]</a>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-500 dark:text-gray-400">{{ linea.cantidad|floatformat:0 }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-500 dark:text-gray-400">{{ linea.precio_unitario|floatformat:2 }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-500 dark:text-gray-400">{% if linea.descuento %}{{ linea.descuento|floatformat:0 }}%{% else %}-{% endif %}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-900 dark:text-white">{{ linea.base_imponible|floatformat:2 }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-500 dark:text-gray-400">{{ linea.tipo_iva|floatformat:0 }}%</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-gray-900 dark:text-white">{{ linea.total_linea|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">Sin lineas</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
+            <div class="flex justify-end">
+                <div class="w-64 space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Base imponible</span>
+                        <span class="text-gray-900 dark:text-white">{{ factura.base_imponible|floatformat:2 }} EUR</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">IVA</span>
+                        <span class="text-gray-900 dark:text-white">{{ factura.total_iva|floatformat:2 }} EUR</span>
+                    </div>
+                    <div class="flex justify-between text-lg font-semibold pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <span class="text-gray-900 dark:text-white">TOTAL</span>
+                        <span class="text-gray-900 dark:text-white">{{ factura.total_factura|floatformat:2 }} EUR</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VERI*FACTU Info -->
+        {% if factura.hash_factura %}
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-6">
+            <h2 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Informacion VERI*FACTU</h2>
+            <div class="space-y-2 text-sm">
+                <div>
+                    <span class="text-gray-500 dark:text-gray-400">Hash SHA-256:</span>
+                    <code class="ml-2 text-xs text-gray-700 dark:text-gray-300 bg-gray-200 dark:bg-gray-800 px-2 py-1 rounded">{{ factura.hash_factura|truncatechars:40 }}...</code>
+                </div>
+                {% if factura.hash_anterior %}
+                <div>
+                    <span class="text-gray-500 dark:text-gray-400">Hash anterior:</span>
+                    <code class="ml-2 text-xs text-gray-700 dark:text-gray-300 bg-gray-200 dark:bg-gray-800 px-2 py-1 rounded">{{ factura.hash_anterior|truncatechars:40 }}...</code>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Next Steps Card - Contextual guidance -->
+        {% if factura.estado != 'anulada' and factura.estado != 'cobrada' %}
+        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800 p-6 mb-6">
+            <div class="flex items-start gap-4">
+                <div class="flex-shrink-0">
+                    <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-sm font-semibold text-blue-900 dark:text-blue-200 mb-2">Siguiente paso</h3>
+                    {% if factura.estado == 'borrador' %}
+                    <p class="text-sm text-blue-800 dark:text-blue-300 mb-3">
+                        Esta factura está en borrador. Revisa los datos y emítela para oficializarla.
+                    </p>
+                    <form method="post" action="{% url 'ledger:api_factura_cambiar_estado' factura.pk %}" class="inline" x-data="{ submitting: false }">
+                        {% csrf_token %}
+                        <input type="hidden" name="nuevo_estado" value="emitida">
+                        <button type="submit"
+                            x-bind:disabled="submitting"
+                            @click="if(!confirm('¿Emitir esta factura? Una vez emitida, se asignará un número definitivo.')) { $event.preventDefault(); } else { submitting = true; }"
+                            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
+                            <svg x-show="!submitting" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <svg x-show="submitting" class="animate-spin w-4 h-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span x-text="submitting ? 'Emitiendo...' : 'Emitir factura'"></span>
+                        </button>
+                    </form>
+                    {% elif factura.estado == 'emitida' %}
+                    <p class="text-sm text-blue-800 dark:text-blue-300 mb-3">
+                        Factura emitida. Ahora puedes:
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        {% if not factura.enviada_aeat %}
+                        <a href="{% url 'ledger:aeat_panel' %}" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                            </svg>
+                            Enviar a AEAT
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'ledger:remesa_create' %}" class="inline-flex items-center px-4 py-2 text-sm font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900/50 rounded-lg hover:bg-indigo-200 dark:hover:bg-indigo-900 transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                            </svg>
+                            Incluir en remesa SEPA
+                        </a>
+                    </div>
+                    {% elif factura.estado == 'enviada' %}
+                    <p class="text-sm text-blue-800 dark:text-blue-300 mb-3">
+                        Factura enviada al cliente. Incluye esta factura en una remesa SEPA para el cobro bancario.
+                    </p>
+                    <a href="{% url 'ledger:remesa_create' %}" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        </svg>
+                        Crear remesa SEPA
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Observations -->
+        {% if factura.observaciones %}
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
+            <h2 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Observaciones</h2>
+            <p class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{{ factura.observaciones }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Back link -->
+        <div class="mt-6">
+            <a href="{% url 'ledger:facturas_list' %}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+                ← Volver a facturas
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
