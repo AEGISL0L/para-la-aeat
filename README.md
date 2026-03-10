@@ -2,6 +2,18 @@
 
 Módulo Django de facturación electrónica entre farmacias elaboradoras y dispensadoras, con cumplimiento normativo completo ante la Agencia Tributaria (AEAT).
 
+### Adaptable a cualquier empresa
+
+Aunque este proyecto nace en el sector farmacéutico, su arquitectura es válida para cualquier empresa española que necesite:
+
+- **Facturación electrónica B2B** conforme a la Ley Crea y Crece, obligatoria para todas las empresas y autónomos en sus relaciones comerciales.
+- **Cumplimiento VERI\*FACTU** (RD 1007/2023), aplicable a todo software de facturación en territorio español.
+- **Envío telemático a la AEAT** mediante certificado digital o DNIe.
+- **Cobros por adeudo directo SEPA**, utilizable por cualquier empresa que gestione cobros recurrentes a clientes (suscripciones, suministros, servicios periódicos, cuotas, etc.).
+- **Generación de facturas en formato Facturae 3.2.2** con firma XAdES-EPES, el estándar exigido por las administraciones públicas y cada vez más extendido en el sector privado.
+
+Los modelos de datos, servicios y flujos de trabajo (emisión, firma, envío, cobro, auditoría) son genéricos. Para adaptar el proyecto a otro sector basta con ajustar los modelos de producto/servicio y las plantillas, manteniendo intacta toda la lógica fiscal, de firma digital, comunicación con la AEAT y gestión de cobros SEPA.
+
 ---
 
 ## Normativa aplicable
